@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>My Recipes</title>
+  </head>
+  <body>
+    <!-- Simple nav -->
+    <nav>
+      <a href="/recipes">Recipes</a> |
+      <a href="/pantry">Pantry</a> |
+      <% if (user) { %>
+        <a href="/auth/sign-out">Sign out</a>
+      <% } else { %>
+        <a href="/auth/sign-in">Sign in</a> |
+        <a href="/auth/sign-up">Sign up</a>
+      <% } %>
+    </nav>
+    <hr />
+
+    <h1>My Recipes</h1>
+
+    <p><a href="/recipes/new">Add Recipe</a></p>
+
+    <% if (recipes.length === 0) { %>
+      <p>No recipes yet.</p>
+    <% } else { %>
+      <ul>
+        <% recipes.forEach((recipe) => { %>
+          <li>
+            <a href="/recipes/<%= recipe._id %>"><%= recipe.title %></a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </body>
+</html>
+

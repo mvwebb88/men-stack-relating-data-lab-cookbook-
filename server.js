@@ -1,49 +1,76 @@
-const dotenv = require('dotenv');
-dotenv.config();
-const express = require('express');
+// Load environment variables from .env
+require("dotenv").config();
+
+// Import packages
+const express = require("express");
+const mongoose = require("mongoose");
+const morgan = require("morgan");
+const session = require("express-session");
+const methodOverride = require("method-override");
+
+// Create express app
 const app = express();
-const mongoose = require('mongoose');
-const methodOverride = require('method-override');
-const morgan = require('morgan');
-const session = require('express-session');
 
-const authController = require('./controllers/auth.js');
+// Set port
+const PORT = process.env.PORT || 3000;
 
-const port = process.env.PORT ? process.env.PORT : '3000';
+// Connect to MongoDB
+mongoose
+  .connect(process.env.MONGODB_URI)
+  .then(() => console.log("✅ Connected to MongoDB"))
+  .catch((err) => console.log("❌ MongoDB connection error:", err.message));
 
-mongoose.connect(process.env.MONGODB_URI);
+// Import controllers
+const authController = require("./controllers/auth");
+const recipesController = require("./controllers/recipes");
+const pantryController = require("./controllers/pantryItems");
 
-mongoose.connection.on('connected', () => {
-  console.log(`Connected to MongoDB ${mongoose.connection.name}.`);
-});
+// Set view engine
+app.set("view engine", "ejs");
 
+// Request logger
+app.use(morgan("dev"));
+
+// Parse form data
 app.use(express.urlencoded({ extended: false }));
-app.use(methodOverride('_method'));
-// app.use(morgan('dev'));
+
+// Allow PUT/DELETE in forms using ?_method=PUT
+app.use(methodOverride("_method"));
+
+// Serve static files from /public
+app.use(express.static("public"));
+
+// Session middleware
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
   })
 );
 
-app.get('/', (req, res) => {
-  res.render('index.ejs', {
-    user: req.session.user,
-  });
+// Make user available to ALL views
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  next();
 });
 
-app.get('/vip-lounge', (req, res) => {
-  if (req.session.user) {
-    res.send(`Welcome to the party ${req.session.user.username}.`);
-  } else {
-    res.send('Sorry, no guests allowed.');
-  }
+// Home route
+app.get("/", (req, res) => {
+  // If logged in, go to recipes
+  if (req.session.user) return res.redirect("/recipes");
+  // If not logged in, go to sign-in
+  res.redirect("/auth/sign-in");
 });
 
-app.use('/auth', authController);
+// Mount routes
+app.use("/auth", authController);
+app.use("/recipes", recipesController);
+app.use("/pantry", pantryController);
 
-app.listen(port, () => {
-  console.log(`The express app is ready on port ${port}!`);
+// Start server
+app.listen(PORT, () => {
+  console.log(`✅ Server running on http://localhost:${PORT}`);
 });
+
+

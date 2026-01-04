@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Pantry Item</title>
+  </head>
+  <body>
+    <!-- Simple nav -->
+    <nav>
+      <a href="/recipes">Recipes</a> |
+      <a href="/pantry">Pantry</a> |
+      <a href="/auth/sign-out">Sign out</a>
+    </nav>
+    <hr />
+
+    <h1>Edit Pantry Item</h1>
+
+    <p><a href="/pantry/<%= item._id %>">Cancel</a></p>
+
+    <!-- Update pantry item -->
+    <form action="/pantry/<%= item._id %>?_method=PUT" method="POST">
+      <label>Name</label>
+      <input name="name" value="<%= item.name %>" required />
+
+      <label>Quantity</label>
+      <input type="number" name="quantity" value="<%= item.quantity %>" />
+
+      <label>Unit</label>
+      <input name="unit" value="<%= item.unit || '' %>" />
+
+      <label>Category</label>
+      <input name="category" value="<%= item.category || '' %>" />
+
+      <button type="submit">Save</button>
+    </form>
+  </body>
+</html>
+

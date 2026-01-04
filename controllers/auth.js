@@ -1,80 +1,87 @@
-const express = require('express');
+// Import express
+const express = require("express");
+// Create router
 const router = express.Router();
-const bcrypt = require('bcrypt');
+// Import bcrypt
+const bcrypt = require("bcrypt");
+// Import User model (case-sensitive in WSL)
+const User = require("../models/User");
 
-const User = require('../models/user.js');
-
-router.get('/sign-up', (req, res) => {
-  res.render('auth/sign-up.ejs');
+// GET /auth/sign-up
+router.get("/sign-up", (req, res) => {
+  // Render sign-up form
+  res.render("auth/sign-up");
 });
 
-router.get('/sign-in', (req, res) => {
-  res.render('auth/sign-in.ejs');
+// POST /auth/sign-up
+router.post("/sign-up", async (req, res) => {
+  // Read form data
+  const { username, password, confirmPassword } = req.body;
+
+  // Basic validation
+  if (!username || !password) return res.redirect("/auth/sign-up");
+  if (password !== confirmPassword) return res.redirect("/auth/sign-up");
+
+  // Check if username already exists
+  const existingUser = await User.findOne({ username });
+  if (existingUser) return res.redirect("/auth/sign-up");
+
+  // Hash password
+  const hashedPassword = bcrypt.hashSync(password, 10);
+
+  // Create user
+  const newUser = await User.create({
+    username,
+    password: hashedPassword,
+  });
+
+  // Store safe user info in session (never store password)
+  req.session.user = {
+    _id: newUser._id.toString(),
+    username: newUser.username,
+  };
+
+  // Redirect after signup
+  res.redirect("/recipes");
 });
 
-router.get('/sign-out', (req, res) => {
-  req.session.destroy();
-  res.redirect('/');
+// GET /auth/sign-in
+router.get("/sign-in", (req, res) => {
+  // Render sign-in form
+  res.render("auth/sign-in");
 });
 
-router.post('/sign-up', async (req, res) => {
-  try {
-    // Check if the username is already taken
-    const userInDatabase = await User.findOne({ username: req.body.username });
-    if (userInDatabase) {
-      return res.send('Username already taken.');
-    }
-  
-    // Username is not taken already!
-    // Check if the password and confirm password match
-    if (req.body.password !== req.body.confirmPassword) {
-      return res.send('Password and Confirm Password must match');
-    }
-  
-    // Must hash the password before sending to the database
-    const hashedPassword = bcrypt.hashSync(req.body.password, 10);
-    req.body.password = hashedPassword;
-  
-    // All ready to create the new user!
-    await User.create(req.body);
-  
-    res.redirect('/auth/sign-in');
-  } catch (error) {
-    console.log(error);
-    res.redirect('/');
-  }
+// POST /auth/sign-in
+router.post("/sign-in", async (req, res) => {
+  // Read form data
+  const { username, password } = req.body;
+
+  // Find user by username
+  const user = await User.findOne({ username });
+  if (!user) return res.redirect("/auth/sign-in");
+
+  // Compare passwords
+  const passwordMatches = bcrypt.compareSync(password, user.password);
+  if (!passwordMatches) return res.redirect("/auth/sign-in");
+
+  // Store safe user info in session
+  req.session.user = {
+    _id: user._id.toString(),
+    username: user.username,
+  };
+
+  // Redirect after login
+  res.redirect("/recipes");
 });
 
-router.post('/sign-in', async (req, res) => {
-  try {
-    // First, get the user from the database
-    const userInDatabase = await User.findOne({ username: req.body.username });
-    if (!userInDatabase) {
-      return res.send('Login failed. Please try again.');
-    }
-  
-    // There is a user! Time to test their password with bcrypt
-    const validPassword = bcrypt.compareSync(
-      req.body.password,
-      userInDatabase.password
-    );
-    if (!validPassword) {
-      return res.send('Login failed. Please try again.');
-    }
-  
-    // There is a user AND they had the correct password. Time to make a session!
-    // Avoid storing the password, even in hashed format, in the session
-    // If there is other data you want to save to `req.session.user`, do so here!
-    req.session.user = {
-      username: userInDatabase.username,
-      _id: userInDatabase._id
-    };
-  
-    res.redirect('/');
-  } catch (error) {
-    console.log(error);
-    res.redirect('/');
-  }
+// GET /auth/sign-out
+router.get("/sign-out", (req, res) => {
+  // Destroy the session
+  req.session.destroy(() => {
+    // Redirect to sign-in
+    res.redirect("/auth/sign-in");
+  });
 });
 
+// Export router
 module.exports = router;

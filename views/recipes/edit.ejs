@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Recipe</title>
+  </head>
+  <body>
+    <!-- Simple nav -->
+    <nav>
+      <a href="/recipes">Recipes</a> |
+      <a href="/pantry">Pantry</a> |
+      <a href="/auth/sign-out">Sign out</a>
+    </nav>
+    <hr />
+
+    <h1>Edit Recipe</h1>
+
+    <p><a href="/recipes/<%= recipe._id %>">Cancel</a></p>
+
+    <!-- Update recipe -->
+    <form action="/recipes/<%= recipe._id %>?_method=PUT" method="POST">
+      <label>Title</label>
+      <input name="title" value="<%= recipe.title %>" required />
+
+      <label>Description</label>
+      <input name="description" value="<%= recipe.description || '' %>" />
+
+      <label>Ingredients (comma separated)</label>
+      <input name="ingredients" value="<%= recipe.ingredients.join(', ') %>" />
+
+      <label>Instructions</label>
+      <textarea name="instructions" rows="6" required><%= recipe.instructions %></textarea>
+
+      <label>Cook Time (minutes)</label>
+      <input type="number" name="cookTimeMinutes" value="<%= recipe.cookTimeMinutes || '' %>" />
+
+      <label>Image URL</label>
+      <input name="image" value="<%= recipe.image || '' %>" />
+
+      <button type="submit">Save</button>
+    </form>
+  </body>
+</html>

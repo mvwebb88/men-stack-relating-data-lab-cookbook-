@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title><%= item.name %></title>
+  </head>
+  <body>
+    <!-- Simple nav -->
+    <nav>
+      <a href="/recipes">Recipes</a> |
+      <a href="/pantry">Pantry</a> |
+      <a href="/auth/sign-out">Sign out</a>
+    </nav>
+    <hr />
+
+    <p><a href="/pantry">Back</a></p>
+
+    <h1><%= item.name %></h1>
+
+    <p>Quantity: <%= item.quantity %> <%= item.unit || "" %></p>
+    <p>Category: <%= item.category || "N/A" %></p>
+
+    <p><a href="/pantry/<%= item._id %>/edit">Edit</a></p>
+
+    <!-- Delete pantry item -->
+    <form action="/pantry/<%= item._id %>?_method=DELETE" method="POST">
+      <button type="submit">Delete</button>
+    </form>
+  </body>
+</html>
+

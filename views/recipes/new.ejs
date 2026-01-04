@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>New Recipe</title>
+  </head>
+  <body>
+    <!-- Simple nav -->
+    <nav>
+      <a href="/recipes">Recipes</a> |
+      <a href="/pantry">Pantry</a> |
+      <a href="/auth/sign-out">Sign out</a>
+    </nav>
+    <hr />
+
+    <h1>Add Recipe</h1>
+
+    <p><a href="/recipes">Back</a></p>
+
+    <!-- Create recipe form -->
+    <form action="/recipes" method="POST">
+      <label>Title</label>
+      <input name="title" required />
+
+      <label>Description</label>
+      <input name="description" />
+
+      <label>Ingredients (comma separated)</label>
+      <input name="ingredients" />
+
+      <label>Instructions</label>
+      <textarea name="instructions" rows="6" required></textarea>
+
+      <label>Cook Time (minutes)</label>
+      <input type="number" name="cookTimeMinutes" />
+
+      <label>Image URL</label>
+      <input name="image" />
+
+      <button type="submit">Create</button>
+    </form>
+  </body>
+</html>
+
